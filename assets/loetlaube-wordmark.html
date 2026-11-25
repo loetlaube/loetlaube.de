@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lötlaube</title>
+<!-- Font licenses are included after the wordmark. -->
+<style>
+@font-face {
+  font-family: "Lötlaube Oxanium";
+  src: url("data:font/ttf;base64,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") format("truetype");
+  font-weight: 800;
+  ascent-override: 100%;
+  descent-override: 0%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Lötlaube Rajdhani";
+  src: url("data:font/ttf;base64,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AEcAIAA1ADAAIAAtAHgAIAAxADMAIAAtAEQAIABsAGEAdABuACAALQBmACAAZABlAHYAYQAgAC0AdwAgAEcAUgBhAGoAZABoAGEAbgBpAC0AQgBvAGwAZABSAGEAagBkAGgAYQBuAGkAIABpAHMAIABhACAAdAByAGEAZABlAG0AYQByAGsAIABvAGYAIABJAG4AZABpAGEAbgAgAFQAeQBwAGUAIABGAG8AdQBuAGQAcgB5AC4ASQBuAGQAaQBhAG4AIABUAHkAcABlACAARgBvAHUAbgBkAHIAeQBTAGEAdAB5AGEAIABSAGEAagBwAHUAcgBvAGgAaQB0ACwAIABKAHkAbwB0AGkAcwBoACAAUwBvAG4AbwB3AGEAbABoAHQAdABwADoALwAvAHcAdwB3AC4AaQBuAGQAaQBhAG4AdAB5AHAAZQBmAG8AdQBuAGQAcgB5AC4AYwBvAG0AVABoAGkAcwAgAEYAbwBuAHQAIABTAG8AZgB0AHcAYQByAGUAIABpAHMAIABsAGkAYwBlAG4AcwBlAGQAIAB1AG4AZABlAHIAIAB0AGgAZQAgAFMASQBMACAATwBwAGUAbgAgAEYAbwBuAHQAIABMAGkAYwBlAG4AcwBlACwAIABWAGUAcgBzAGkAbwBuACAAMQAuADEALgAgAFQAaABpAHMAIABsAGkAYwBlAG4AcwBlACAAaQBzACAAYQB2AGEAaQBsAGEAYgBsAGUAIAB3AGkAdABoACAAYQAgAEYAQQBRACAAYQB0ADoAIABoAHQAdABwADoALwAvAHMAYwByAGkAcAB0AHMALgBzAGkAbAAuAG8AcgBnAC8ATwBGAEwAaAB0AHQAcAA6AC8ALwBzAGMAcgBpAHAAdABzAC4AcwBpAGwALgBvAHIAZwAvAE8ARgBMAAAAAwAAAAAAAP+1ADIAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAH//wAPAAEAAAAMAAAAAAAAAAEAAQABAAEAAQAAAAoADAAOAAAAAAAAAAEAAAAKABYAGAABZGV2YQAIAAAAAAAAAAAAAA==") format("truetype");
+  font-weight: 700;
+  ascent-override: 100%;
+  descent-override: 0%;
+  line-gap-override: 0%;
+}
+
+/* Resize the wordmark with width. Override these colors to theme it. */
+.loetlaube-wordmark {
+  --wordmark-ink: #282a29;
+  --wordmark-green: #218347;
+  width: min(100%, 480px);
+  aspect-ratio: 480 / 270;
+  position: relative;
+  container-type: inline-size;
+  user-select: text;
+  color: var(--wordmark-ink);
+}
+.loetlaube-art {
+  --unit: calc(100cqw / 480);
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc(29 * var(--unit))) scaleY(.88);
+  transform-origin: top left;
+}
+.loetlaube-letter {
+  position: absolute;
+  left: calc(var(--x) * var(--unit));
+  top: calc((var(--baseline) - var(--em)) * var(--unit));
+  font: 800 calc(var(--em) * var(--unit))/1 "Lötlaube Oxanium", sans-serif;
+  font-synthesis: none;
+  /* Limit hit testing to the visible row even where the line boxes overlap. */
+  clip-path: inset(var(--clip-top, 30%) -10% -5%);
+}
+.loetlaube-o {
+  color: var(--wordmark-green);
+  /* Keep the real ö in the text and use the PCB pads as its visible dots. */
+  clip-path: inset(46% -10% -10%);
+}
+.loetlaube-t {
+  font-family: "Lötlaube Rajdhani", sans-serif;
+  font-weight: 700;
+  --clip-top: 36%;
+  transform: scaleX(1.21817262);
+  transform-origin: left;
+}
+.loetlaube-trace, .loetlaube-pad {
+  pointer-events: none;
+}
+.loetlaube-trace {
+  position: absolute;
+  inset: 0;
+  background: var(--wordmark-green);
+}
+.loetlaube-trace-left {
+  clip-path: polygon(43.12204% 10.56729%, 37.68582% 17.36815%, 32.29167% 17.36815%, 32.29167% 19.96074%, 38.14751% 19.96074%, 43.96130% 12.68753%);
+}
+.loetlaube-trace-right {
+  clip-path: polygon(53.53870% 12.68753%, 59.35249% 19.96074%, 63.12500% 19.96074%, 63.12500% 17.36815%, 59.81418% 17.36815%, 54.37796% 10.56729%);
+}
+.loetlaube-pad {
+  box-sizing: border-box;
+  position: absolute;
+  left: calc((var(--x) - 10) * var(--unit));
+  top: calc(17.394 * var(--unit));
+  width: calc(20 * var(--unit));
+  height: calc(20 * var(--unit));
+  border: calc(5.5 * var(--unit)) solid var(--wordmark-green);
+  border-radius: 50%;
+  transform: scaleY(1.13636364);
+}
+</style>
+</head>
+<body>
+<div class="loetlaube-wordmark" role="img" aria-label="Lötlaube">
+  <div class="loetlaube-art" aria-hidden="true">
+    <span class="loetlaube-letter" style="--x:107.043; --baseline:146; --em:144.92754">L</span><span class="loetlaube-letter loetlaube-o" style="--x:180.446; --baseline:146; --em:179.71014">ö</span><span class="loetlaube-letter loetlaube-t" style="--x:293; --baseline:141.524; --em:163">t</span><span class="loetlaube-letter" style="--x:33.493; --baseline:253; --em:144.92754">L</span><span class="loetlaube-letter" style="--x:111.928; --baseline:253; --em:144.92754; --clip-top:46%">a</span><span class="loetlaube-letter" style="--x:190.217; --baseline:253; --em:144.92754; --clip-top:46%">u</span><span class="loetlaube-letter" style="--x:274.884; --baseline:253; --em:144.92754; --clip-top:25%">b</span><span class="loetlaube-letter" style="--x:358.971; --baseline:253; --em:144.92754; --clip-top:46%">e</span><span class="loetlaube-trace loetlaube-trace-left"></span><span class="loetlaube-trace loetlaube-trace-right"></span><span class="loetlaube-pad" style="--x:213"></span><span class="loetlaube-pad" style="--x:255"></span>
+  </div>
+</div>
+
+<script>
+const wordmark = document.querySelector(".loetlaube-wordmark");
+document.addEventListener("copy", (event) => {
+  const selection = window.getSelection();
+  const name = wordmark.getAttribute("aria-label");
+  if (event.clipboardData && selection?.rangeCount &&
+      selection.getRangeAt(0).intersectsNode(wordmark) &&
+      selection.toString().replace(/\s+/g, "").toLowerCase() === name.toLowerCase()) {
+    event.clipboardData.setData("text/plain", name);
+    event.preventDefault();
+  }
+});
+</script>
+
+<!--
+Oxanium font license
+Copyright 2019 The Oxanium Project Authors (https://github.com/sevmeyer/oxanium)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Rajdhani font license
+Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com).
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+</body>
+</html>

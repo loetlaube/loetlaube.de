@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img"><title>Lötlaube avatar</title><circle cx="120" cy="120" r="117" fill="#282A29"/><g transform="translate(120 120) scale(1.30 1.144)"><g fill="#75DA94">
+      <path transform="translate(-53.554 64.303) scale(0.17971014 -0.17971014)" d="M60 168V364Q60 532 228 532H368Q536 532 536 364V168Q536 0 368 0H228Q60 0 60 168ZM227 158Q227 145 240 145H356Q369 145 369 158V374Q369 387 356 387H240Q227 387 227 374Z"/>
+      <g transform="translate(0.000 -54.303)">
+        <path d="M-25 4L-47 23H-62 M25 4L47 23H62" fill="none"
+              stroke="#75DA94" stroke-width="7" stroke-linejoin="round"/>
+        <path fill-rule="evenodd" transform="scale(1 1.1363636363636365)" d="M-21 -10a10 10 0 1 0 0 20a10 10 0 1 0 0-20z
+          M-21 -4.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9z
+          M21 -10a10 10 0 1 0 0 20a10 10 0 1 0 0-20z
+          M21 -4.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9z"/>
+      </g>
+    </g></g></svg>
