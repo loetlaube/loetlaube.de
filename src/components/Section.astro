@@ -1,4 +1,5 @@
 ---
+import ChipLink from './ChipLink.astro';
 import Site from '../layouts/Site.astro';
 import { messages, pathFor } from '../lib/i18n.mjs';
 import { articles, selectArticles } from '../lib/articles.mjs';
@@ -15,5 +16,16 @@ const entries = ['blog', 'projects'].includes(section) ? selectArticles(await ar
       {section === 'live' && <p>{t.liveText}</p>}
       {['blog', 'projects'].includes(section) && (entries.length ? <div class="entries">{entries.map((entry) => <a class="entry" href={pathFor(lang, `${section}/${entry.slug}/`)}><time datetime={entry.data.date.toISOString()}>{new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeZone: 'UTC' }).format(entry.data.date)}</time><h2>{entry.data.title}</h2><p>{entry.data.description}</p></a>)}</div> : <p>{section === 'blog' ? t.emptyBlog : t.emptyProjects}</p>)}
     </div>
+    {section === 'about' && (
+      <>
+        <svg class="trace-extensions" aria-hidden="true"><line data-extension="imprint" /></svg>
+        <svg class="imprint-circuit" viewBox="0 0 288 132" role="group" aria-label={t.imprintDescription}>
+          <g class="traces" aria-hidden="true">
+            <polyline data-trace="imprint" points="244,70 258,70 278,90 278,132" />
+          </g>
+          <ChipLink chip={{ id: 'imprint', label: t.imprint, reference: 'U4.1', x: 26, y: 10, width: 200, height: 100 }} href={pathFor(lang, 'about/imprint/')} />
+        </svg>
+      </>
+    )}
   </article>
 </Site>

@@ -1,0 +1,16 @@
+---
+import Site from '../layouts/Site.astro';
+import ImprintContent from '../content/legal/imprint.md';
+import { messages, pathFor } from '../lib/i18n.mjs';
+const { lang } = Astro.props;
+const t = messages[lang];
+---
+<Site title={t.imprint} lang={lang} parent={pathFor(lang, 'about/')} section="about">
+  <article class="section-board imprint-board" data-article="about">
+    <div class="section-content">
+      <h1>{t.imprint}</h1>
+      {lang !== 'de' && <p class="translation-notice">{t.untranslated}</p>}
+      <div lang="de"><ImprintContent /></div>
+    </div>
+  </article>
+</Site>

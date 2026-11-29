@@ -14,8 +14,9 @@ document.addEventListener('astro:after-swap', mountSurface);
 document.addEventListener('astro:page-load', mountTools);
 
 function matchingLink(root, selector, url) {
+  const pagePath = (pathname) => pathname.replace(/\/$/, '');
   return [...root.querySelectorAll(selector)].find((link) =>
-    new URL(link.getAttribute('href'), url.origin).pathname === url.pathname);
+    pagePath(new URL(link.getAttribute('href'), url.origin).pathname) === pagePath(url.pathname));
 }
 
 // All geometry is in viewport pixels relative to the camera centre.

@@ -1,0 +1,14 @@
+---
+const { chip, href } = Astro.props;
+---
+<a class="chip-link" href={href} data-destination={chip.id} aria-label={chip.label}>
+  <g class="chip" data-chip={chip.id} transform={`translate(${chip.x} ${chip.y})`}>
+    <g class="pins" aria-hidden="true">
+      {[20, 40, 60, 80].map((y) => <><path d={`M-18 ${y}h18 M200 ${y}h18`} /><circle cx="-18" cy={y} r="5" /><circle cx="218" cy={y} r="5" /></>)}
+    </g>
+    <rect width={chip.width} height={chip.height} rx="4" />
+    <circle class="chip-mark" cx="18" cy="18" r="4" />
+    <text class="reference" x="20" y="42">{chip.reference}</text>
+    <text class="chip-label" x="20" y="73">{chip.label}</text>
+  </g>
+</a>

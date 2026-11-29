@@ -44,6 +44,8 @@ a { color: inherit; }
 .entry:hover, .entry:focus-visible, .entry.is-selected { border-color: var(--accent); }
 .entry h2 { margin: .5rem 0; font-size: 1.2rem; }
 .entry p, .entry time { color: #d6dfd7; font-size: .85rem; }
+.imprint-circuit { position: relative; display: block; width: min(100%, 288px); margin-top: 2rem; }
+.imprint-board .section-content { border: 1px solid var(--trace); border-top: 3px solid var(--accent); overflow-wrap: anywhere; }
 .translation-notice { border-left: 3px solid var(--accent); padding: .75rem 1rem; background: var(--board); }
 .breadcrumbs { position: fixed; bottom: 1rem; left: 1rem; z-index: 2; max-width: 65vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: .55rem .7rem; font-size: .75rem; background: var(--panel); backdrop-filter: blur(12px); border: 1px solid var(--dots); }
 .breadcrumbs a { text-decoration: none; }

@@ -11,6 +11,7 @@ export const messages = {
     untranslated: 'Dieser Inhalt ist noch nicht auf Deutsch verfügbar und wird in der Originalsprache angezeigt.',
     liveText: 'Hier findest du künftig die Streams und Aufzeichnungen aus der Lötlaube.',
     aboutText: 'Lötlaube ist mein Zuhause für Elektronik, Löten und alles, was auf der Werkbank entsteht. Hier teile ich Projekte, Gedanken und Einblicke in meine Arbeit unter dem Mikroskop.',
+    imprint: 'Impressum', imprintDescription: 'Rechtliche Angaben und Kontakt.',
     breadcrumb: 'Du bist hier', backTo: 'Zurück zu', imageCaption: 'Bild',
   },
   en: {
@@ -25,6 +26,7 @@ export const messages = {
     untranslated: 'This content is not yet available in English and is shown in its original language.',
     liveText: 'Streams and recordings from Lötlaube will appear here.',
     aboutText: 'Lötlaube is my home for electronics, soldering and the things I make at the workbench. Here I share projects, thoughts and a closer look at my work under the microscope.',
+    imprint: 'Imprint', imprintDescription: 'Legal information and contact details.',
     breadcrumb: 'You are here', backTo: 'Back to', imageCaption: 'Image',
   },
 };

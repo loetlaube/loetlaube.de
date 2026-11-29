@@ -25,7 +25,19 @@ export function mountSection(section) {
   pad.setAttribute('r', '4');
   wire.append(line, pad);
   document.body.prepend(wire);
+  const trace = section.querySelector('[data-trace="imprint"]');
+  const extension = section.querySelector('[data-extension="imprint"]');
+  function extendTrace() {
+    const matrix = trace.getScreenCTM();
+    const end = trace.points.getItem(trace.points.numberOfItems - 1).matrixTransform(matrix);
+    extension.setAttribute('x1', end.x);
+    extension.setAttribute('x2', end.x);
+    extension.setAttribute('y1', end.y);
+    extension.setAttribute('y2', innerHeight);
+    extension.style.strokeWidth = `${3 * matrix.a}px`;
+  }
   function draw() {
+    if (trace) extendTrace();
     const box = section.querySelector('.section-content').getBoundingClientRect();
     const side = section.dataset.article ? 'top' : entranceSide(section.dataset.section);
     const right = side === 'right';
@@ -45,9 +57,14 @@ export function mountSection(section) {
   draw();
   const observer = new ResizeObserver(draw);
   observer.observe(section);
+  if (trace) {
+    observer.observe(section.querySelector('.section-content'));
+    window.addEventListener('scroll', extendTrace, { passive: true });
+  }
   window.addEventListener('resize', draw);
   return () => {
     observer.disconnect();
+    window.removeEventListener('scroll', extendTrace);
     window.removeEventListener('resize', draw);
   };
 }
