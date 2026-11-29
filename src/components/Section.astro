@@ -13,6 +13,7 @@ const entries = ['blog', 'projects'].includes(section) ? selectArticles(await ar
       <h1>{t[section]}</h1>
       <p>{t[`${section}Description`]}</p>
       {section === 'about' && <p>{t.aboutText}</p>}
+      {section === 'projects' && <div class="entries"><a class="entry" href="https://github.com/loetlaube"><h2>GitHub</h2><p>{t.projectsGithubDescription}</p></a></div>}
       {section === 'live' && <>
         <p>{t.liveText}</p>
         <div class="entries">
