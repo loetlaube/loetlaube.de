@@ -28,10 +28,21 @@ export function mountBoard(svg) {
       // Identify the exit side from the settled layout; it remains stable during camera motion.
       const settled = layouts.get(activeBreakpoint);
       const originalEnd = settled.traces.find((item) => item.id === trace.id).points.at(-1);
-      if (originalEnd.x === 0) target.x = 0;
-      else if (originalEnd.x === settled.width) target.x = window.innerWidth;
-      else if (originalEnd.y === 0) target.y = 0;
-      else target.y = window.innerHeight;
+      // Even when the board is clipped, leave a pixel pointing outward
+      // so the SVG end marker faces away from the viewport.
+      if (originalEnd.x === 0) {
+        target.x = 0;
+        point.x = Math.max(point.x, 1);
+      } else if (originalEnd.x === settled.width) {
+        target.x = innerWidth;
+        point.x = Math.min(point.x, target.x - 1);
+      } else if (originalEnd.y === 0) {
+        target.y = 0;
+        point.y = Math.max(point.y, 1);
+      } else {
+        target.y = innerHeight;
+        point.y = Math.min(point.y, target.y - 1);
+      }
       line.setAttribute('x1', point.x); line.setAttribute('y1', point.y);
       line.setAttribute('x2', target.x); line.setAttribute('y2', target.y);
       line.style.strokeWidth = `${3 * Math.hypot(matrix.a, matrix.b)}px`;

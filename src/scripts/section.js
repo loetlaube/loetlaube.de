@@ -24,7 +24,7 @@ export function mountSection(section) {
   const pad = document.createElementNS(ns, 'circle');
   pad.setAttribute('r', '4');
   wire.append(line, pad);
-  document.body.prepend(wire);
+  section.closest('.board-surface').prepend(wire);
   const trace = section.querySelector('[data-trace="imprint"]');
   const extension = section.querySelector('[data-extension="imprint"]');
   function extendTrace() {
@@ -32,7 +32,7 @@ export function mountSection(section) {
     const end = trace.points.getItem(trace.points.numberOfItems - 1).matrixTransform(matrix);
     extension.setAttribute('x1', end.x);
     extension.setAttribute('x2', end.x);
-    extension.setAttribute('y1', end.y);
+    extension.setAttribute('y1', Math.min(end.y, innerHeight - 1));
     extension.setAttribute('y2', innerHeight);
     extension.style.strokeWidth = `${3 * matrix.a}px`;
   }
@@ -42,13 +42,12 @@ export function mountSection(section) {
     const side = section.dataset.article ? 'top' : entranceSide(section.dataset.section);
     const right = side === 'right';
     const x = side === 'top' ? box.left + 42 : right ? box.right : box.left;
-    const y = box.top + scrollY + (side === 'top' ? 0 : 52);
+    const y = box.top + (side === 'top' ? 0 : 52);
     const edge = right ? document.documentElement.clientWidth : 0;
     const bend = right ? -12 : 12;
     const points = side === 'top'
-      ? [[x + 16, 0], [x + 16, y - 36], [x, y - 20], [x, y]]
+      ? [[x + 16, -scrollY], [x + 16, y - 36], [x, y - 20], [x, y]]
       : [[edge, y - 12], [x - 2 * bend, y - 12], [x - bend, y], [x, y]];
-    wire.setAttribute('height', y + 6);
     wire.dataset.side = side;
     line.setAttribute('points', points.map((p) => p.join(',')).join(' '));
     pad.setAttribute('cx', x);
@@ -59,12 +58,12 @@ export function mountSection(section) {
   observer.observe(section);
   if (trace) {
     observer.observe(section.querySelector('.section-content'));
-    window.addEventListener('scroll', extendTrace, { passive: true });
   }
+  window.addEventListener('scroll', draw, { passive: true });
   window.addEventListener('resize', draw);
   return () => {
     observer.disconnect();
-    window.removeEventListener('scroll', extendTrace);
+    window.removeEventListener('scroll', draw);
     window.removeEventListener('resize', draw);
   };
 }

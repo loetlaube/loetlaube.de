@@ -33,7 +33,7 @@ a { color: inherit; }
 .section-board::before { left: 0; }
 .section-board::after { right: 0; background-position-y: 90px; }
 
-.section-content { position: relative; max-width: 46rem; padding: clamp(1.4rem, 4vw, 2.5rem); border-left: 3px solid var(--accent); background: var(--surface); }
+.section-content { position: relative; max-width: 46rem; padding: clamp(1.4rem, 4vw, 2.5rem); }
 .section-content h1 { margin: 0 0 1rem; font-size: clamp(2rem, 5vw, 3.5rem); }
 .section-content p, .section-content li { line-height: 1.7; }
 .section-content a { text-decoration-color: var(--accent); text-underline-offset: .2em; }
@@ -45,7 +45,7 @@ a { color: inherit; }
 .entry h2 { margin: .5rem 0; font-size: 1.2rem; }
 .entry p, .entry time { color: #d6dfd7; font-size: .85rem; }
 .imprint-circuit { position: relative; display: block; width: min(100%, 288px); margin-top: 2rem; }
-.imprint-board .section-content { border: 1px solid var(--trace); border-top: 3px solid var(--accent); overflow-wrap: anywhere; }
+.imprint-board .section-content { overflow-wrap: anywhere; }
 .translation-notice { border-left: 3px solid var(--accent); padding: .75rem 1rem; background: var(--board); }
 .breadcrumbs { position: fixed; bottom: 1rem; left: 1rem; z-index: 2; max-width: 65vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: .55rem .7rem; font-size: .75rem; background: var(--panel); backdrop-filter: blur(12px); border: 1px solid var(--dots); }
 .breadcrumbs a { text-decoration: none; }
@@ -56,7 +56,7 @@ a { color: inherit; }
 .tools { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 1rem; border: 0; background: transparent; color: var(--ink); }
 .tools::backdrop { background: rgba(20, 29, 23, .3); backdrop-filter: blur(12px); }
 .tools[open] { display: grid; place-items: center; }
-body:has(.tools[open]) > header, body:has(.tools[open]) > main { filter: blur(2px); transform: scale(.98); transition: filter .25s, transform .25s; }
+body:has(.tools[open]) .board-content > header, body:has(.tools[open]) .board-content > main { filter: blur(2px); transform: scale(.98); transition: filter .25s, transform .25s; }
 .tools-panel { width: min(100%, 44rem); max-height: min(80vh, 44rem); display: flex; flex-direction: column; padding: clamp(1.2rem, 4vw, 2rem); border: 1px solid var(--trace); border-radius: 1.2rem; background: var(--panel); box-shadow: 0 1rem 4rem #0003; backdrop-filter: blur(24px); }
 .tools-heading { display: flex; justify-content: space-between; align-items: center; }
 .tools-heading h2 { margin: 0 0 1rem; font-size: 1.25rem; }
@@ -84,7 +84,7 @@ body:has(.tools[open]) > header, body:has(.tools[open]) > main { filter: blur(2p
 .chip-label { font-family: Oxanium, sans-serif; font-weight: 700; }
 .reference { font-family: Oxanium, sans-serif; }
 
-.landing-trace { position: absolute; top: 0; left: 0; width: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--trace); stroke-width: 3; stroke-linejoin: round; }
+.landing-trace { position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden; pointer-events: none; fill: none; stroke: var(--trace); stroke-width: 3; stroke-linejoin: round; }
 .landing-trace circle { fill: var(--board); stroke: var(--accent); }
 [data-trace], [data-extension], .landing-trace { transition: stroke .22s ease-out; }
 .traces .is-selected, .trace-extensions .is-selected, .landing-trace.is-selected { stroke: var(--accent); transition-duration: 0s; }
@@ -97,3 +97,27 @@ body:has(.tools[open]) > header, body:has(.tools[open]) > main { filter: blur(2p
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; }
 }
+
+:root { --board-gap: 96px; }
+.trace-bridge { width: var(--board-gap); fill: var(--accent); }
+[data-camera="child"] .landing-trace.is-selected polyline { marker-start: url(#trace-bridge); }
+
+/* Capture the artwork and its wires together. Only the wires can paint
+   into the margin between the two camera views. */
+body[data-camera] { min-height: var(--page-height); }
+[data-camera] .board-surface {
+  position: fixed;
+  inset: calc(-1 * var(--board-gap));
+  padding: var(--board-gap);
+  contain: layout;
+  overflow: clip;
+  view-transition-name: board;
+}
+[data-camera] .board-content { height: 100%; overflow: hidden; }
+[data-camera] :is(.trace-extensions, .landing-trace) { inset: var(--board-gap); overflow: visible; }
+::view-transition-group(board) { animation: none; }
+::view-transition-old(board), ::view-transition-new(board) { mix-blend-mode: normal; }
+[data-camera] [data-extension]:not(.is-selected) { marker-end: url(#trace-end); }
+[data-camera] .landing-trace:not(.is-selected) polyline { marker-start: url(#trace-end); }
+#trace-end { fill: var(--board); stroke: var(--trace); stroke-width: 3; }
+::view-transition-group(breadcrumbs), ::view-transition-group(tools-trigger) { z-index: 2; }

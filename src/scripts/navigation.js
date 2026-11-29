@@ -43,7 +43,7 @@ function entrance() {
   const wire = document.querySelector('.landing-trace');
   const start = wire.querySelector('polyline').points.getItem(0);
   const edge = wire.dataset.side;
-  return centered(edge === 'right' ? innerWidth : start.x, edge === 'top' ? 0 : start.y - scrollY);
+  return { point: centered(edge === 'right' ? innerWidth : start.x, edge === 'top' ? 0 : start.y), side: edge };
 }
 
 function rotate(point, angle) {
@@ -51,21 +51,26 @@ function rotate(point, angle) {
   return { x: point.x * c - point.y * s, y: point.x * s + point.y * c };
 }
 
-// Place the two viewport snapshots edge to edge, soldering the outgoing
-// trace to the incoming one. Both layers then see the same moving camera.
+// Move the child one bridge length past the parent edge. The landing
+// marker spans this gap, and unused vias fit between the two viewports.
 function cameraStyles({ point, turn }, entry, returning) {
-  const port = rotate(entry, turn);
-  const destination = { x: point.x - port.x, y: point.y - port.y };
+  const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--board-gap'));
+  const outward = rotate({
+    x: entry.side === 'left' ? -gap : entry.side === 'right' ? gap : 0,
+    y: entry.side === 'top' ? -gap : 0,
+  }, turn);
+  const port = rotate(entry.point, turn);
+  const destination = { x: point.x - port.x - outward.x, y: point.y - port.y - outward.y };
   const homeFrames = [], destinationFrames = [];
   for (let i = 0; i <= 48; i++) {
     const time = returning ? 1 - i / 48 : i / 48;
     const t = time * time * (3 - 2 * time);
     const angle = -turn * t;
-    // This quadratic passes through the joined pads halfway through travel.
+    // Pass through the middle of the bridge halfway through travel.
     const bend = 4 * t * (1 - t);
     const camera = {
-      x: destination.x * t + (point.x - destination.x / 2) * bend,
-      y: destination.y * t + (point.y - destination.y / 2) * bend,
+      x: destination.x * t + (point.x - outward.x / 2 - destination.x / 2) * bend,
+      y: destination.y * t + (point.y - outward.y / 2 - destination.y / 2) * bend,
     };
     function frame(origin, orientation) {
       const offset = rotate({ x: origin.x - camera.x, y: origin.y - camera.y }, angle);
@@ -75,10 +80,15 @@ function cameraStyles({ point, turn }, entry, returning) {
     destinationFrames.push(frame(destination, turn));
   }
   const duration = turn ? 1100 : 800;
+  function animate(snapshot, board) {
+    return ['root', 'board']
+      .map((name) => `::view-transition-${snapshot}(${name})`).join(', ')
+      + ` { animation: pcb-${board} ${duration}ms linear both; }`;
+  }
   return `@keyframes pcb-parent { ${homeFrames.join('\n')} }
     @keyframes pcb-child { ${destinationFrames.join('\n')} }
-    ::view-transition-old(root) { animation: pcb-${returning ? 'child' : 'parent'} ${duration}ms linear both; }
-    ::view-transition-new(root) { animation: pcb-${returning ? 'parent' : 'child'} ${duration}ms linear both; }`;
+    ${animate('old', returning ? 'child' : 'parent')}
+    ${animate('new', returning ? 'parent' : 'child')}`;
 }
 
 const links = '[data-destination], a.entry';
@@ -96,7 +106,7 @@ function lightRoute(link) {
     const line = document.createElementNS(wire.namespaceURI, 'polyline');
     line.setAttribute('points', `${x},${y} ${bus - 6},${y} ${bus},${y + 6} ${bus},${innerHeight}`);
     wire.append(line);
-    document.body.append(wire);
+    link.closest('.board-surface').append(wire);
   }
   nodes.forEach((node) => node.classList.add('is-selected'));
   return () => {
@@ -105,10 +115,35 @@ function lightRoute(link) {
   };
 }
 
+function captureBoard(role) {
+  const body = document.body;
+  const content = body.querySelector('.board-content');
+  const offset = window.scrollY;
+  body.style.setProperty('--page-height', document.documentElement.scrollHeight + 'px');
+  body.dataset.camera = role;
+  content.scrollTop = offset;
+  return () => {
+    delete body.dataset.camera;
+    body.style.removeProperty('--page-height');
+  };
+}
+
 document.addEventListener('astro:before-preparation', (event) => {
   document.querySelector('.tools[open]')?.close();
   const link = matchingLink(document, links, event.to);
   if (link) event.signal.addEventListener('abort', lightRoute(link), { once: true });
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.addEventListener('astro:after-preparation', () => {
+    if (!link && !matchingLink(event.newDocument, links, event.from)) return;
+    const body = document.body;
+    const releaseBoard = captureBoard(link ? 'parent' : 'child');
+    const landing = !link && body.querySelector('.landing-trace');
+    if (landing) landing.classList.add('is-selected');
+    event.signal.addEventListener('abort', () => {
+      releaseBoard();
+      if (landing) landing.classList.remove('is-selected');
+    }, { once: true });
+  }, { once: true, signal: event.signal });
 });
 
 document.addEventListener('astro:before-swap', (event) => {
@@ -124,9 +159,11 @@ document.addEventListener('astro:before-swap', (event) => {
     const parentLink = returning && matchingLink(document, links, event.from);
     const from = exit || departure(parentLink);
     const release = returning ? lightRoute(parentLink) : lightRoute(document.querySelector('.landing-trace'));
+    const releaseBoard = captureBoard(returning ? 'parent' : 'child');
     style.textContent = cameraStyles(from, entry || entrance(), returning);
     document.head.append(style);
     event.viewTransition.finished.finally(() => {
+      releaseBoard();
       release();
       style.remove();
     });

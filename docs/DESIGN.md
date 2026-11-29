@@ -41,6 +41,7 @@ The live area can also provide a history of previous streams.
 
 Navigating to other pages uses a visual effect of following traces connected to the respective IC into another area of the PCB.
 A selected IC lights its outgoing trace. The camera pans at board scale along that route, with the departing board and the destination in view together as their traces meet. The route follows the exit on the current responsive layout.
+The selected trace bridges a short gap between board areas. Unused traces end in vias beyond the viewport edge and clear the destination before the camera settles.
 The router favors side and bottom exits when the detour is short, so the half-turn stays occasional.
 Each reading area has an entrance beside its heading. When the trace exits above the home board, the reading area faces away from home and the camera makes a half-turn during the pan. Its heading enters first and settles upright, and new paragraphs or entries can extend the area without changing the journey.
 Returning to the parent retraces the move in reverse. Breadcrumbs and tools stay anchored to the viewport. Reduced-motion navigation opens the destination immediately.
@@ -57,7 +58,7 @@ Entry ICs are placed without overlap in a loose arrangement that adapts to the a
 Virtualization can be used to keep large lists performant.
 
 Pages containing long texts have a single column to contain the text.
-The long text is rendered into what resembles a free area of the PCB.
+Section and article text sits directly on the dotted PCB, without a panel fill or border.
 That means for visual appeal there need to be electric components rendered in the margins.
 The page scrolls normally, revealing more components as the visitor reads.
 
