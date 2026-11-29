@@ -1,0 +1,13 @@
+---
+const { src, alt, caption, width, height } = Astro.props;
+---
+<figure class="display">
+  <div class="display-screen"><img src={src} alt={alt} width={width} height={height} loading="lazy" /></div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<style>
+  .display { margin: 2rem 0; padding: 1rem; border: 2px solid var(--ink); background: var(--surface); box-shadow: 6px 6px 0 var(--trace); }
+  .display-screen { border: .55rem solid #252a27; background: #151a17; }
+  img { display: block; max-width: 100%; height: auto; margin: auto; }
+  figcaption { margin-top: .75rem; font-size: .875rem; color: var(--muted); }
+</style>

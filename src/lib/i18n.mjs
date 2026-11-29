@@ -1,0 +1,31 @@
+export const messages = {
+  de: {
+    blog: 'Blog', projects: 'Projekte', live: 'Live', about: 'Über mich',
+    blogDescription: 'Gedanken und Geschichten aus der Lötlaube.',
+    projectsDescription: 'Projekte und ihre technische Dokumentation.',
+    liveDescription: 'Streams aus der Lötlaube.', aboutDescription: 'Mehr über die Lötlaube.',
+    home: 'Startseite', tools: 'Werkzeuge', search: 'Suche', searchPlaceholder: 'Lötlaube durchsuchen …',
+    searchEmpty: 'Keine Ergebnisse gefunden.', searchHint: 'Suche nach Seiten, Beiträgen und Projekten.', searchError: 'Die Suche konnte nicht geladen werden. Bitte versuche es erneut.',
+    language: 'Sprache', theme: 'Darstellung', light: 'Hell', dark: 'Dunkel', close: 'Schließen',
+    emptyBlog: 'Hier gibt es noch keine Beiträge.', emptyProjects: 'Hier gibt es noch keine Projekte.',
+    untranslated: 'Dieser Inhalt ist noch nicht auf Deutsch verfügbar und wird in der Originalsprache angezeigt.',
+    liveText: 'Hier findest du künftig die Streams und Aufzeichnungen aus der Lötlaube.',
+    aboutText: 'Lötlaube ist mein Zuhause für Elektronik, Löten und alles, was auf der Werkbank entsteht. Hier teile ich Projekte, Gedanken und Einblicke in meine Arbeit unter dem Mikroskop.',
+    breadcrumb: 'Du bist hier', backTo: 'Zurück zu', imageCaption: 'Bild',
+  },
+  en: {
+    blog: 'Blog', projects: 'Projects', live: 'Live', about: 'About',
+    blogDescription: 'Thoughts and stories from Lötlaube.',
+    projectsDescription: 'Projects and their technical documentation.',
+    liveDescription: 'Streams from Lötlaube.', aboutDescription: 'More about Lötlaube.',
+    home: 'Home', tools: 'Tools', search: 'Search', searchPlaceholder: 'Search Lötlaube …',
+    searchEmpty: 'No results found.', searchHint: 'Search pages, posts and projects.', searchError: 'Search could not be loaded. Please try again.',
+    language: 'Language', theme: 'Appearance', light: 'Light', dark: 'Dark', close: 'Close',
+    emptyBlog: 'There are no posts yet.', emptyProjects: 'There are no projects yet.',
+    untranslated: 'This content is not yet available in English and is shown in its original language.',
+    liveText: 'Streams and recordings from Lötlaube will appear here.',
+    aboutText: 'Lötlaube is my home for electronics, soldering and the things I make at the workbench. Here I share projects, thoughts and a closer look at my work under the microscope.',
+    breadcrumb: 'You are here', backTo: 'Back to', imageCaption: 'Image',
+  },
+};
+export const pathFor = (lang, path = '') => `${import.meta.env?.BASE_URL ?? '/'}${lang === 'en' ? 'en/' : ''}${path}`;

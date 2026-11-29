@@ -16,4 +16,17 @@ Loetlaube.de is hosted via Github pages.
 The blog aspect of the website calls for a way to dump markdown files into the repo on the go.
 This means the deployment has to involve a build step - aka a static site generator.
 To keep the tech stack homogenous, the project commits to using Javascript/Typescript as programming language of choice.
-Astro still seems to be the strongest contender in that space.
+The site is built with Astro.
+
+## Development
+
+Install dependencies with `npm install` and start the development server with `npm run dev`.
+Run `npm test` to check the PCB layout engine and `npm run build` to build the static site.
+
+## Content
+
+Add blog posts under `src/content/articles/blog/de/` and project documentation under `src/content/articles/projects/de/`, using `.md` or `.mdx` files. Each file needs `title`, `description` and `date` frontmatter; `tags` and `draft` are optional. Drafts are excluded from the built site and search. See `beispiel.mdx` for an example.
+
+Add an English translation under the corresponding `en/` directory with the same filename. If a translation is missing, the original is shown with a notice. MDX can import Astro components, including `src/components/Display.astro` for a PCB-mounted image frame. Images can be placed in `public/`.
+
+The fonts in `src/assets/fonts/` are the unmodified Oxanium variable font and Rajdhani regular and bold from [Google Fonts](https://github.com/google/fonts), with their Open Font License files alongside them.

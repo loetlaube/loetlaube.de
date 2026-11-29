@@ -40,7 +40,10 @@ The blog contains musings, while projects contain technical documentation.
 The live area can also provide a history of previous streams.
 
 Navigating to other pages uses a visual effect of following traces connected to the respective IC into another area of the PCB.
-The animation should hide loading where possible; content appearing afterwards may drop onto the board.
+A selected IC lights its outgoing trace. The camera pans at board scale along that route, with the departing board and the destination in view together as their traces meet. The route follows the exit on the current responsive layout.
+The router favors side and bottom exits when the detour is short, so the half-turn stays occasional.
+Each reading area has an entrance beside its heading. When the trace exits above the home board, the reading area faces away from home and the camera makes a half-turn during the pan. Its heading enters first and settles upright, and new paragraphs or entries can extend the area without changing the journey.
+Returning to the parent retraces the move in reverse. Breadcrumbs and tools stay anchored to the viewport. Reduced-motion navigation opens the destination immediately.
 Each page has a shareable URL and supports normal browser navigation.
 
 All pages that are off the main page get a back arrow overlaid in the top left corner.

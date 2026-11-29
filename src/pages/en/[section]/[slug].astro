@@ -1,0 +1,10 @@
+---
+import Article from '../../../components/Article.astro';
+import { articles, selectArticles } from '../../../lib/articles.mjs';
+export async function getStaticPaths() {
+  const all = await articles();
+  return ['blog', 'projects'].flatMap((section) => selectArticles(all, section, 'en').map((entry) => ({ params: { section, slug: entry.slug }, props: { entry } })));
+}
+const { entry } = Astro.props;
+---
+<Article entry={entry} lang="en" />

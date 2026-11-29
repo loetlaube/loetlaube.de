@@ -1,0 +1,19 @@
+---
+import Site from '../layouts/Site.astro';
+import { messages, pathFor } from '../lib/i18n.mjs';
+import { articles, selectArticles } from '../lib/articles.mjs';
+const { lang, section } = Astro.props;
+const t = messages[lang];
+const entries = ['blog', 'projects'].includes(section) ? selectArticles(await articles(), section, lang) : [];
+---
+<Site title={t[section]} lang={lang}>
+  <article class="section-board" data-section={section}>
+    <div class="section-content">
+      <h1>{t[section]}</h1>
+      <p>{t[`${section}Description`]}</p>
+      {section === 'about' && <p>{t.aboutText}</p>}
+      {section === 'live' && <p>{t.liveText}</p>}
+      {['blog', 'projects'].includes(section) && (entries.length ? <div class="entries">{entries.map((entry) => <a class="entry" href={pathFor(lang, `${section}/${entry.slug}/`)}><time datetime={entry.data.date.toISOString()}>{new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeZone: 'UTC' }).format(entry.data.date)}</time><h2>{entry.data.title}</h2><p>{entry.data.description}</p></a>)}</div> : <p>{section === 'blog' ? t.emptyBlog : t.emptyProjects}</p>)}
+    </div>
+  </article>
+</Site>

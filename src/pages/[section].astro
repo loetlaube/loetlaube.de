@@ -1,0 +1,6 @@
+---
+import Section from '../components/Section.astro';
+export function getStaticPaths() { return ['blog', 'projects', 'live', 'about'].map((section) => ({ params: { section } })); }
+const { section } = Astro.params;
+---
+<Section lang="de" section={section} />

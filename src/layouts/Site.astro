@@ -1,0 +1,54 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import wordmark from '../../assets/Loetlaube-wordmark.svg?raw';
+import avatar from '../../assets/Loetlaube-avatar.svg';
+import { messages, pathFor } from '../lib/i18n.mjs';
+import '../styles/site.css';
+const { title = 'Lötlaube', home = false, lang = 'de', parent, section } = Astro.props;
+const t = messages[lang];
+const base = import.meta.env.BASE_URL;
+---
+<html lang={lang}>
+  <head>
+    <ClientRouter fallback="swap" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content="Lötlaube – Elektronik, Löten und Projekte." />
+    <link rel="icon" type="image/svg+xml" href={avatar.src} />
+    <title>{title === 'Lötlaube' ? title : `${title} | Lötlaube`}</title>
+    <script is:inline define:vars={{ base, lang, home }}>
+      try {
+        const theme = localStorage.getItem('loetlaube:theme');
+        if (theme === 'dark') document.documentElement.dataset.theme = 'dark';
+        if (home && lang === 'de' && !localStorage.getItem('loetlaube:language') && !navigator.language.toLowerCase().startsWith('de')) location.replace(base + 'en/');
+      } catch { /* Keep the default theme and language. */ }
+    </script>
+  </head>
+  <body data-lang={lang} data-base={base}>
+    <header>
+      {home ? <div class="wordmark" set:html={wordmark.replace('fill="#282A29"', 'fill="currentColor"')} /> : <a class="back" href={parent || pathFor(lang)} aria-label={`${t.backTo} ${section ? t[section] : t.home}`}><span aria-hidden="true">←</span> {section ? t[section] : t.home}</a>}
+    </header>
+    <main><slot /></main>
+    <nav class="breadcrumbs" aria-label={t.breadcrumb}>
+      <a href={pathFor(lang)}>{t.home}</a>{!home && <> <span aria-hidden="true">/</span> {section && parent ? <><a href={parent}>{t[section]}</a> <span aria-hidden="true">/</span> </> : null}<span aria-current="page">{title}</span></>}
+    </nav>
+    <button class="tools-trigger" type="button" aria-haspopup="dialog" aria-controls="tools" data-open-tools>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4" /></svg>
+      <span>{t.tools}</span>
+    </button>
+    <dialog id="tools" class="tools" aria-labelledby="tools-title">
+      <div class="tools-panel">
+        <div class="tools-heading"><h2 id="tools-title">{t.tools}</h2><button class="close" type="button" data-close-tools aria-label={t.close}>×</button></div>
+        <label class="search-label" for="site-search">{t.search}</label>
+        <div class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6" /><path d="m15 15 5 5" /></svg><input id="site-search" type="search" placeholder={t.searchPlaceholder} autocomplete="off" /></div>
+        <div class="search-results" data-search-results data-empty={t.searchEmpty} data-error={t.searchError} data-hint={t.searchHint} aria-live="polite"><p>{t.searchHint}</p></div>
+        <div class="tool-settings">
+          <fieldset><legend>{t.language}</legend><button type="button" data-language="de" aria-pressed={lang === 'de'}>Deutsch</button><button type="button" data-language="en" aria-pressed={lang === 'en'}>English</button></fieldset>
+          <fieldset><legend>{t.theme}</legend><button type="button" data-theme-choice="light">{t.light}</button><button type="button" data-theme-choice="dark">{t.dark}</button></fieldset>
+        </div>
+      </div>
+    </dialog>
+    <script>import '../scripts/navigation.js';</script>
+  </body>
+</html>
