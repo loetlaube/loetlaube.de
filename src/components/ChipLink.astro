@@ -1,10 +1,17 @@
 ---
+import { LINK_PIN_ROWS } from '../lib/pcb-copper.mjs';
 const { chip, href } = Astro.props;
 ---
 <a class="chip-link" href={href} data-destination={chip.id} aria-label={chip.label}>
   <g class="chip" data-chip={chip.id} transform={`translate(${chip.x} ${chip.y})`}>
     <g class="pins" aria-hidden="true">
-      {[20, 40, 60, 80].map((y) => <><path d={`M-18 ${y}h18 M200 ${y}h18`} /><circle cx="-18" cy={y} r="5" /><circle cx="218" cy={y} r="5" /></>)}
+      {LINK_PIN_ROWS.map((y) => (
+        <>
+          <path d={`M-18 ${y}h18 M200 ${y}h18`} />
+          <rect class="smd-pad" x="-23" y={y - 4} width="10" height="8" rx="1" />
+          <rect class="smd-pad" x="213" y={y - 4} width="10" height="8" rx="1" />
+        </>
+      ))}
     </g>
     <rect width={chip.width} height={chip.height} rx="4" />
     <circle class="chip-mark" cx="18" cy="18" r="4" />

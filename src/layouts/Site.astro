@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import Via from '../components/Via.astro';
 import wordmark from '../../assets/Loetlaube-wordmark.svg?raw';
 import avatar from '../../assets/Loetlaube-avatar.svg';
 import { messages, pathFor } from '../lib/i18n.mjs';
@@ -30,19 +31,18 @@ const base = import.meta.env.BASE_URL;
       <defs>
         <marker id="trace-end" orient="auto-start-reverse" markerUnits="userSpaceOnUse" markerWidth="40" markerHeight="16" refX="0" refY="8">
           <path d="M0 8H32" />
-          <circle cx="32" cy="8" r="5" />
+          <Via x={32} y={8} />
         </marker>
         <marker id="trace-bridge" orient="auto-start-reverse" markerUnits="userSpaceOnUse" refX="0" refY="0" overflow="visible">
           <rect class="trace-bridge" y="-1.5" height="3" />
         </marker>
       </defs>
     </svg>
+    {!home && <a class="back" href={parent || pathFor(lang)} aria-label={`${t.backTo} ${section ? t[section] : t.home}`}><span aria-hidden="true">←</span> {section ? t[section] : t.home}</a>}
     <div class="board-surface">
       <div class="board-content">
-        <header>
-          {home ? <div class="wordmark" set:html={wordmark.replace('fill="#282A29"', 'fill="currentColor"')} /> : <a class="back" href={parent || pathFor(lang)} aria-label={`${t.backTo} ${section ? t[section] : t.home}`}><span aria-hidden="true">←</span> {section ? t[section] : t.home}</a>}
-        </header>
-        <main><slot /></main>
+        {home && <header><div class="wordmark" set:html={wordmark.replace('fill="#282A29"', 'fill="currentColor"')} /></header>}
+        <main class={home ? 'home-main' : 'content-main'}><slot /></main>
       </div>
     </div>
     <nav class="breadcrumbs" aria-label={t.breadcrumb}>

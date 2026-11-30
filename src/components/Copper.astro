@@ -1,0 +1,59 @@
+---
+import { tracePath } from '../lib/pcb-copper.mjs';
+import Via from './Via.astro';
+
+const { board, id } = Astro.props;
+const { width, height, parts, navigation, traces, vias } = board;
+const tracePaths = traces.map((trace) => tracePath(trace.points));
+const groundTraces = new Set(vias.filter((via) => via.ground).map((via) => via.trace));
+const signalVias = vias.filter((via) => !via.ground);
+const edge = `M32 10H${width - 32}L${width - 10} 32V${height - 32}L${width - 32} ${height - 10}H32L10 ${height - 32}V32Z`;
+---
+<defs>
+  <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width={width} height={height}>
+    <rect width={width} height={height} fill="white" />
+    {parts.map((part) => part.width
+      ? <rect x={part.x - 6} y={part.y - 6} width={part.width + 12} height={part.height + 12} rx="5" />
+      : <rect x={part.x - 8} y={part.y - 8} width={part.vertical ? 16 : 36} height={part.vertical ? 36 : 16} rx="5" />)}
+    {parts.filter((part) => part.width).flatMap((part) => part.pins.map((pin) =>
+      <path d={`M${pin.x} ${pin.y}h${-pin.dx * (part.type === 'link' ? 20 : 10)}`} fill="none" stroke="black" stroke-width={part.type === 'link' ? 15 : 10} stroke-linecap="round" />
+    ))}
+    <g fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round">
+      {navigation.map((trace) => <path d={tracePath(trace.points, 0)} stroke-width="14" />)}
+      {traces.map((trace, index) => (
+        <path d={groundTraces.has(trace.id) ? tracePath(trace.points.slice(0, -1)) : tracePaths[index]} stroke-width="9" />
+      ))}
+    </g>
+    {signalVias.map((via) => <circle cx={via.x} cy={via.y} r="7" />)}
+  </mask>
+</defs>
+<path class="ground-pour" d={edge} mask={`url(#${id})`} />
+<g class="copper-traces">
+  {tracePaths.map((d) => <path d={d} />)}
+</g>
+<g class="copper-vias">
+  {vias.map(({ x, y }) => <Via x={x} y={y} />)}
+</g>
+{parts.filter((part) => part.type !== 'link').map((part) => (
+  <g class:list={['copper-part', part.type]} transform={`translate(${part.x} ${part.y})${part.vertical ? ' rotate(90)' : ''}`}>
+    {part.type === 'ic' ? (
+      <>
+        {part.pins.map((pin) => (
+          <>
+            <path d={`M${pin.x - part.x} ${pin.y - part.y}h${-pin.dx * 10}`} />
+            <rect class="smd-pad" x={pin.x - part.x - 3} y={pin.y - part.y - 2} width="6" height="4" rx=".7" />
+          </>
+        ))}
+        <rect class="ic-body" width={part.width} height={part.height} rx="2" />
+        <circle class="chip-mark" cx="7" cy="8" r="1.7" />
+        <text x="5" y="29">{part.reference ?? part.id}</text>
+      </>
+    ) : (
+      <>
+        <rect class="smd-pad" x="-2.5" y="-3" width="7" height="6" rx="1" />
+        <rect class="smd-pad" x="15.5" y="-3" width="7" height="6" rx="1" />
+        <rect class="passive-body" x="4" y="-3.5" width="12" height="7" rx="1" />
+      </>
+    )}
+  </g>
+))}

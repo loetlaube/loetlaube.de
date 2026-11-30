@@ -1,0 +1,7 @@
+---
+const { x, y } = Astro.props;
+---
+<g class="via" transform={`translate(${x} ${y})`}>
+  <circle r="3.3" />
+  <circle class="via-drill" r="1.25" />
+</g>

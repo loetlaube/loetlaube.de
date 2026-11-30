@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Site from '../layouts/Site.astro';
+import MarginCircuit from './MarginCircuit.astro';
 import { messages, pathFor } from '../lib/i18n.mjs';
 const { entry, lang } = Astro.props;
 const t = messages[lang];
@@ -8,6 +9,7 @@ const { Content } = await render(entry);
 ---
 <Site title={entry.data.title} lang={lang} parent={pathFor(lang, `${entry.section}/`)} section={entry.section}>
   <article class="section-board" data-article={entry.section}>
+    <MarginCircuit />
     <div class="section-content">
       {entry.lang !== lang && <p class="translation-notice">{t.untranslated}</p>}
       <h1>{entry.data.title}</h1>

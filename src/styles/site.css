@@ -5,33 +5,46 @@ body { margin: 0; min-height: 100vh; background-color: var(--board); background-
 header { max-width: 1280px; margin: auto; padding: 1rem 1.5rem 0; }
 .wordmark svg { display: block; width: clamp(120px, 14vw, 180px); height: auto; }
 main { max-width: 1280px; margin: -1rem auto 0; padding: 0 1rem 5rem; }
+.home-main { margin-top: .75rem; }
+.content-main { margin-top: 0; padding-top: 2.7rem; }
 a { color: inherit; }
 .pcb { display: block; width: 100%; height: auto; overflow: visible; }
 .trace-extensions { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; overflow: hidden; }
 .trace-extensions line { stroke: var(--trace); stroke-width: 3; stroke-linecap: round; }
 .traces polyline { fill: none; stroke: var(--trace); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.traces .trace-via { fill: var(--board); stroke: var(--trace); stroke-width: 3; }
-.small-chips > g > rect { fill: #282a29; stroke: var(--ink); stroke-width: 2; }
-.small-chips .pins { stroke-width: 3; }
-.small-chips text { fill: #cbd5cd; font: 10px Oxanium, sans-serif; }
-.board-details { stroke: var(--trace); stroke-width: 2; fill: var(--board); }
-.board-details .via-hole { fill: var(--trace); stroke: none; }
+.ground-pour { fill: var(--trace); fill-opacity: .21; stroke: var(--trace); stroke-opacity: .55; stroke-width: 1.3; }
+.copper-traces { fill: none; stroke: var(--trace); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.via { fill: var(--board); stroke: var(--trace); stroke-width: 1.7; }
+.via-drill { fill: var(--board); stroke: none; }
+.copper-part { fill: var(--board); stroke: var(--trace); stroke-width: 2; }
+.copper-part .ic-body { fill: #282a29; stroke: var(--ink); stroke-width: 1.2; }
+.copper-part .chip-mark { stroke: none; }
+.copper-part text { fill: #d3dfd5; stroke: none; font: 9px Oxanium, sans-serif; }
+.copper-part .smd-pad { fill: var(--trace); stroke: none; }
+.copper-part .passive-body { fill: var(--muted); stroke: var(--board); stroke-width: .8; }
+.copper-part.capacitor .passive-body { fill: var(--trace); }
 .chip > rect { fill: #282a29; stroke: var(--ink); stroke-width: 3; transition: stroke .2s; }
 .chip-link { cursor: pointer; }
 .chip-link:hover .chip > rect, .chip-link:focus-visible .chip > rect, .chip-link.is-selected .chip > rect { stroke: var(--accent); stroke-width: 5; }
 .chip-link:focus-visible { outline: none; }
-.pins { stroke: var(--trace); stroke-width: 5; fill: var(--board); }
+.pins { stroke: var(--trace); stroke-width: 4; }
+.pins .smd-pad { fill: var(--trace); stroke: none; }
 .chip-mark { fill: var(--accent); }
 .reference { fill: #aab5ac; font: 12px 'Courier New', monospace; }
 .chip-label { fill: #fff; font: bold 22px 'Courier New', monospace; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.back { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: .6rem; color: inherit; padding: .6rem 0; text-decoration: none; font-size: .9rem; }
+.back { position: fixed; top: 1rem; left: max(1rem, calc((100% - 1280px) / 2 + 1rem)); z-index: 2; display: inline-flex; align-items: center; gap: .6rem; color: inherit; padding: .6rem .5rem; text-decoration: none; font-size: .9rem; line-height: 1.5rem; background: var(--panel); backdrop-filter: blur(12px); }
 .back span { font-size: 1.5rem; line-height: 1; }
 .back:hover, .back:focus-visible { color: var(--accent); }
 .section-board { position: relative; min-height: calc(100vh - 6rem); padding: clamp(4rem, 11vw, 9rem) clamp(1rem, 10vw, 10rem); }
-.section-board::before, .section-board::after { content: ''; position: absolute; top: 2rem; bottom: 1rem; width: 54px; opacity: .55; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='220' viewBox='0 0 54 220'%3E%3Cg fill='none' stroke='%2395a59a' stroke-width='2'%3E%3Cpath d='M27 0v28m0 28v35m0 16v40m0 14v59M27 41H8'/%3E%3Crect x='18' y='28' width='18' height='28' rx='1'/%3E%3Ccircle cx='27' cy='99' r='8'/%3E%3Ccircle cx='27' cy='154' r='7'/%3E%3C/g%3E%3Ccircle cx='27' cy='99' r='2.5' fill='%2395a59a'/%3E%3C/svg%3E") repeat-y center top; }
-.section-board::before { left: 0; }
-.section-board::after { right: 0; background-position-y: 90px; }
+.margin-circuit { position: absolute; inset: 9rem auto 1rem 0; width: 100px; height: calc(100% - 10rem); pointer-events: none; opacity: .8; }
+.margin-circuit-fill { height: round(down, 100%, var(--panel-height)); }
+.margin-circuit-right { inset-inline: auto 0; }
+@media (max-width: 1040px) {
+  .margin-circuit { transform: scaleX(.68); transform-origin: left center; }
+  .margin-circuit-right { transform-origin: right center; }
+}
+@media (max-width: 720px) { .margin-circuit { display: none; } }
 
 .section-content { position: relative; max-width: 46rem; padding: clamp(1.4rem, 4vw, 2.5rem); }
 .section-content h1 { margin: 0 0 1rem; font-size: clamp(2rem, 5vw, 3.5rem); }
@@ -89,6 +102,7 @@ body:has(.tools[open]) .board-content > header, body:has(.tools[open]) .board-co
 [data-trace], [data-extension], .landing-trace { transition: stroke .22s ease-out; }
 .traces .is-selected, .trace-extensions .is-selected, .landing-trace.is-selected { stroke: var(--accent); transition-duration: 0s; }
 .entry-route { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+.back { view-transition-name: back; }
 .breadcrumbs { view-transition-name: breadcrumbs; }
 .tools-trigger { view-transition-name: tools-trigger; }
 ::view-transition { background: var(--board) radial-gradient(var(--dots) 1px, transparent 1px) 0 0 / 20px 20px; }
@@ -120,4 +134,4 @@ body[data-camera] { min-height: var(--page-height); }
 [data-camera] [data-extension]:not(.is-selected) { marker-end: url(#trace-end); }
 [data-camera] .landing-trace:not(.is-selected) polyline { marker-start: url(#trace-end); }
 #trace-end { fill: var(--board); stroke: var(--trace); stroke-width: 3; }
-::view-transition-group(breadcrumbs), ::view-transition-group(tools-trigger) { z-index: 2; }
+::view-transition-group(back), ::view-transition-group(breadcrumbs), ::view-transition-group(tools-trigger) { z-index: 2; }

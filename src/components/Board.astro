@@ -1,17 +1,14 @@
 ---
 import ChipLink from './ChipLink.astro';
+import Copper from './Copper.astro';
 import { BREAKPOINTS, layoutBoard } from '../lib/pcb-layout.mjs';
 import { homeComponents } from '../lib/home-board.mjs';
 import { messages, pathFor } from '../lib/i18n.mjs';
 
 const { lang = 'de' } = Astro.props;
 const t = messages[lang];
-const board = layoutBoard(homeComponents.map((item) => ({ ...item, label: t[item.id] })), BREAKPOINTS.at(-1));
 const variants = BREAKPOINTS.map((breakpoint) => layoutBoard(homeComponents, breakpoint));
-const auxiliaryTraces = [...new Map(variants.flatMap((variant) => variant.auxiliaryTraces).map((trace) => [trace.id, trace])).values()];
-const smallChips = [...new Map(variants.flatMap((variant) => variant.smallChips).map((chip) => [chip.id, chip])).values()];
-const initialAux = new Map(board.auxiliaryTraces.map((trace) => [trace.id, trace]));
-const initialSmall = new Map(board.smallChips.map((chip) => [chip.id, chip]));
+const board = variants.at(-1);
 const points = (trace) => trace.points.map(({ x, y }) => `${x},${y}`).join(' ');
 ---
 
@@ -19,33 +16,15 @@ const points = (trace) => trace.points.map(({ x, y }) => `${x},${y}`).join(' ');
 <svg class="pcb" data-board viewBox={`0 0 ${board.width} ${board.height}`} role="group" aria-labelledby="board-title board-description">
   <title id="board-title">Lötlaube Platine</title>
   <desc id="board-description">{lang === 'de' ? 'Wähle einen Baustein, um einen Bereich zu öffnen.' : 'Select a chip to open a section.'}</desc>
-  <defs>
-    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
-      <circle cx="1" cy="1" r="1" fill="currentColor" opacity=".11" />
-    </pattern>
-  </defs>
-  <rect data-background width={board.width} height={board.height} fill="url(#dots)" />
-  <g class="board-details" aria-hidden="true">
-    {board.decorations.map((item) => <g data-decoration={item.id} transform={`translate(${item.x} ${item.y})`}>
-      {item.kind === 'via' ? <><circle cx="20" cy="0" r="9" /><circle class="via-hole" cx="20" cy="0" r="3" /></> : <><path d="M0 0h10 M30 0h10" /><rect x="10" y="-7" width="20" height="14" rx="1" /></>}
-    </g>)}
-  </g>
+  {variants.map((variant, index) => (
+    <g data-copper={BREAKPOINTS[index].name} aria-hidden="true" visibility={variant === board ? 'visible' : 'hidden'}>
+      <Copper board={variant.copper} id={`home-clearance-${index}`} />
+    </g>
+  ))}
   <g class="traces" aria-hidden="true">
     {board.traces.map((trace) => <polyline data-trace={trace.id} points={points(trace)} />)}
-    {auxiliaryTraces.map((trace) => <g data-aux={trace.id} style={initialAux.has(trace.id) ? undefined : 'display:none'}>
-      <polyline points={points(initialAux.get(trace.id) ?? trace)} />
-      {trace.kind === 'local' && <circle class="trace-via" cx={(initialAux.get(trace.id) ?? trace).points.at(-1).x} cy={(initialAux.get(trace.id) ?? trace).points.at(-1).y} r="5" />}
-    </g>)}
-  </g>
-  <g class="small-chips" aria-hidden="true">
-    {smallChips.map((chip) => <g data-small-chip={chip.id} transform={`translate(${(initialSmall.get(chip.id) ?? chip).x} ${(initialSmall.get(chip.id) ?? chip).y})`} style={initialSmall.has(chip.id) ? undefined : 'display:none'}>
-      <g class="pins">{[10, 20, 30].map((y) => <><path d={`M-10 ${y}h10 M60 ${y}h10`} /><circle cx="-10" cy={y} r="3" /><circle cx="70" cy={y} r="3" /></>)}</g>
-      <rect width="60" height="40" rx="2" />
-      <circle class="chip-mark" cx="9" cy="9" r="2.5" />
-      <text x="10" y="29">U{Number(chip.id.slice(5)) + 5}</text>
-    </g>)}
   </g>
   {board.components.map((chip) => (
-    <ChipLink chip={chip} href={pathFor(lang, `${chip.id}/`)} />
+    <ChipLink chip={{ ...chip, label: t[chip.id] }} href={pathFor(lang, `${chip.id}/`)} />
   ))}
 </svg>

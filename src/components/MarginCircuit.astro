@@ -1,0 +1,24 @@
+---
+import Copper from './Copper.astro';
+import { layoutMargin } from '../lib/pcb-copper.mjs';
+
+const gutters = [layoutMargin(false), layoutMargin(true)];
+---
+{gutters.map((panels, index) => {
+  const pattern = `gutter-${index}`;
+  const { width, height } = panels[0];
+  return (
+    <svg class:list={['margin-circuit', { 'margin-circuit-right': index === 1 }]} style={`--panel-height: ${height}px`} aria-hidden="true">
+      <defs>
+        <pattern id={pattern} width={width} height={height * panels.length} patternUnits="userSpaceOnUse">
+          {panels.map((board, panel) => (
+            <g transform={`translate(0 ${panel * height})`}>
+              <Copper board={board} id={`${pattern}-clearance-${panel}`} />
+            </g>
+          ))}
+        </pattern>
+      </defs>
+      <rect class="margin-circuit-fill" width="100%" height="0" fill={`url(#${pattern})`} />
+    </svg>
+  );
+})}

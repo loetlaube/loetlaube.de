@@ -3,18 +3,22 @@ import { homeComponents } from '../lib/home-board.mjs';
 
 export function mountBoard(svg) {
   const listeners = new AbortController();
-  const layouts = new Map(BREAKPOINTS.map((entry) => [entry.name, layoutBoard(homeComponents, entry)]));
+  const layouts = new Map(BREAKPOINTS.map((entry) => [entry.name, layoutBoard(homeComponents, entry, { copper: false })]));
   let current = layouts.get(BREAKPOINTS.at(-1).name);
   let animation;
   let activeBreakpoint = BREAKPOINTS.at(-1).name;
-  const background = svg.querySelector('[data-background]');
   const chips = new Map([...svg.querySelectorAll('[data-chip]')].map((node) => [node.dataset.chip, node]));
   const traces = new Map([...svg.querySelectorAll('[data-trace]')].map((node) => [node.dataset.trace, node]));
-  const decorations = new Map([...svg.querySelectorAll('[data-decoration]')].map((node) => [node.dataset.decoration, node]));
-  const auxiliary = new Map([...svg.querySelectorAll('[data-aux]')].map((node) => [node.dataset.aux, node]));
-  const smallChips = new Map([...svg.querySelectorAll('[data-small-chip]')].map((node) => [node.dataset.smallChip, node]));
+  const copper = [...svg.querySelectorAll('[data-copper]')];
   const extensions = new Map([...document.querySelectorAll('[data-extension]')].map((node) => [node.dataset.extension, node]));
   const mix = (a, b, t) => a + (b - a) * t;
+
+  function showCopper(name, opacity = 1) {
+    for (const layer of copper) {
+      layer.setAttribute('visibility', layer.dataset.copper === name ? 'visible' : 'hidden');
+      layer.style.opacity = opacity;
+    }
+  }
 
   function drawExtensions() {
     const matrix = svg.getScreenCTM();
@@ -67,41 +71,27 @@ export function mountBoard(svg) {
 
   function draw(board) {
     svg.setAttribute('viewBox', `0 0 ${board.width} ${board.height}`);
-    background.setAttribute('width', board.width);
-    background.setAttribute('height', board.height);
     for (const chip of board.components) chips.get(chip.id).setAttribute('transform', `translate(${chip.x} ${chip.y})`);
     for (const trace of board.traces) traces.get(trace.id).setAttribute('points', trace.points.map(({ x, y }) => `${x},${y}`).join(' '));
-    const visible = new Set(board.decorations.map((item) => item.id));
-    for (const [id, node] of decorations) node.style.display = visible.has(id) ? '' : 'none';
-    for (const item of board.decorations) decorations.get(item.id)?.setAttribute('transform', `translate(${item.x} ${item.y})`);
-    const auxiliaryIds = new Set(board.auxiliaryTraces.map((trace) => trace.id));
-    for (const [id, node] of auxiliary) node.style.display = auxiliaryIds.has(id) ? '' : 'none';
-    for (const trace of board.auxiliaryTraces) {
-      const node = auxiliary.get(trace.id);
-      if (!node) continue;
-      node.querySelector('polyline').setAttribute('points', trace.points.map(({ x, y }) => `${x},${y}`).join(' '));
-      const via = node.querySelector('circle');
-      if (via) { const end = trace.points.at(-1); via.setAttribute('cx', end.x); via.setAttribute('cy', end.y); }
-    }
-    const smallIds = new Set(board.smallChips.map((chip) => chip.id));
-    for (const [id, node] of smallChips) node.style.display = smallIds.has(id) ? '' : 'none';
-    for (const chip of board.smallChips) smallChips.get(chip.id)?.setAttribute('transform', `translate(${chip.x} ${chip.y})`);
     drawExtensions();
   }
 
   function resize() {
-
     const breakpoint = [...BREAKPOINTS].reverse().find((entry) => window.innerWidth >= entry.minWidth);
     if (breakpoint.name === activeBreakpoint) { drawExtensions(); return; }
+    const fromName = activeBreakpoint;
     activeBreakpoint = breakpoint.name;
     const target = layouts.get(breakpoint.name);
     cancelAnimationFrame(animation);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      current = target;
+      showCopper(activeBreakpoint);
+      draw(current);
+      return;
+    }
     const from = current;
     const fromPaths = from.traces.map((trace) => sample(trace.points));
     const toPaths = target.traces.map((trace) => sample(trace.points));
-    const oldAuxiliary = new Map(from.auxiliaryTraces.map((trace) => [trace.id, trace]));
-    const oldSmall = new Map(from.smallChips.map((chip) => [chip.id, chip]));
-    const auxiliaryPaths = target.auxiliaryTraces.map((trace) => ({ from: sample(oldAuxiliary.get(trace.id)?.points ?? trace.points), to: sample(trace.points) }));
     const start = performance.now();
     function frame(now) {
       const progress = Math.min((now - start) / 450, 1);
@@ -111,13 +101,12 @@ export function mountBoard(svg) {
         height: mix(from.height, target.height, t),
         components: target.components.map((chip, i) => ({ ...chip, x: mix(from.components[i].x, chip.x, t), y: mix(from.components[i].y, chip.y, t) })),
         traces: target.traces.map((trace, i) => ({ ...trace, points: toPaths[i].map((point, j) => ({ x: mix(fromPaths[i][j].x, point.x, t), y: mix(fromPaths[i][j].y, point.y, t) })) })),
-        decorations: target.decorations.map((item, i) => ({ ...item, x: mix(from.decorations[i]?.x ?? item.x, item.x, t), y: mix(from.decorations[i]?.y ?? item.y, item.y, t) })),
-        smallChips: target.smallChips.map((chip) => ({ ...chip, x: mix(oldSmall.get(chip.id)?.x ?? chip.x, chip.x, t), y: mix(oldSmall.get(chip.id)?.y ?? chip.y, chip.y, t) })),
-        auxiliaryTraces: target.auxiliaryTraces.map((trace, i) => ({ ...trace, points: auxiliaryPaths[i].to.map((point, j) => ({ x: mix(auxiliaryPaths[i].from[j].x, point.x, t), y: mix(auxiliaryPaths[i].from[j].y, point.y, t) })) })),
       };
+      // Keep each pour, footprint and secondary trace registered while the navigation artwork morphs.
+      showCopper(progress < 0.15 ? fromName : activeBreakpoint, Math.max(0, 1 - progress / 0.15, (progress - 0.7) / 0.3));
       draw(current);
       if (progress < 1) animation = requestAnimationFrame(frame);
-      else { current = target; draw(current); }
+      else { current = target; showCopper(activeBreakpoint); draw(current); }
     }
     animation = requestAnimationFrame(frame);
   }
@@ -126,6 +115,7 @@ export function mountBoard(svg) {
   const initial = [...BREAKPOINTS].reverse().find((entry) => innerWidth >= entry.minWidth);
   activeBreakpoint = initial.name;
   current = layouts.get(initial.name);
+  showCopper(initial.name);
   draw(current);
   return () => {
     listeners.abort();

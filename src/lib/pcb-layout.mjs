@@ -1,3 +1,5 @@
+import { layoutCopper } from './pcb-copper.mjs';
+
 /** A small grid-based PCB layout engine. Coordinates are in board units. */
 export const GRID = 20;
 export const BREAKPOINTS = [
@@ -15,7 +17,7 @@ const MARGIN = 60;
 const TOP_EXIT_PENALTY = 10;
 
 /** Arrange components in a stable, staggered pattern with room for routing. */
-export function layoutBoard(items, breakpoint) {
+export function layoutBoard(items, breakpoint, { copper = true } = {}) {
   if (!breakpoint || breakpoint.width < CHIP_WIDTH + MARGIN * 2 || breakpoint.columns < 1) {
     throw new Error('Invalid board breakpoint');
   }
@@ -88,81 +90,9 @@ export function layoutBoard(items, breakpoint) {
     for (const point of points.slice(1)) occupied.add(key(point.x, point.y));
     return { id: chip.id, points };
   });
-  // Route between spare left-hand pins, without crossing existing traces.
-  function route(start, goal) {
-    if (occupied.has(key(start.x, start.y)) || occupied.has(key(goal.x, goal.y))) return null;
-    const queue = [start];
-    const previous = new Map([[key(start.x, start.y), null]]);
-    let end;
-    for (let i = 0; i < queue.length; i++) {
-      const current = queue[i];
-      if (current.x === goal.x && current.y === goal.y) { end = current; break; }
-      for (const [dx, dy] of [[GRID, 0], [0, GRID], [0, -GRID], [-GRID, 0]]) {
-        const next = { x: current.x + dx, y: current.y + dy };
-        const nextKey = key(next.x, next.y);
-        if (next.x < GRID || next.y < GRID || next.x > breakpoint.width - GRID || next.y > height - GRID || occupied.has(nextKey) || previous.has(nextKey)) continue;
-        previous.set(nextKey, current);
-        queue.push(next);
-      }
-    }
-    if (!end) return null;
-    const result = [];
-    for (let point = end; point; point = previous.get(key(point.x, point.y))) result.push(point);
-    return result.reverse();
-  }
-  const auxiliaryTraces = [];
-  for (let i = 0; i + 1 < components.length; i += 2) {
-    const a = components[i];
-    const b = components[i + 1];
-    const start = { x: a.x - GRID * 2, y: a.y + GRID * 2 };
-    const end = { x: b.x - GRID * 2, y: b.y + GRID * 2 };
-    const path = route(start, end);
-    if (!path) continue;
-    for (const point of path) occupied.add(key(point.x, point.y));
-    auxiliaryTraces.push({ id: `connection${i}`, kind: 'connection', points: [{ x: a.x, y: start.y }, ...path, { x: b.x, y: end.y }] });
-  }
-  // Place small passive components in free routing cells, deterministically.
-  const decorations = [];
-  const candidates = [];
-  for (let y = GRID * 2; y < height - GRID * 2; y += GRID * 2) {
-    for (let x = GRID * 2; x < breakpoint.width - GRID * 3; x += GRID * 3) {
-      candidates.push({ x, y });
-    }
-  }
-  // Spread the scan over the board rather than filling one corner first.
-  const ranked = candidates.map((point, i) => {
-    let rank = Math.imul(i + 1, 0x9e3779b1);
-    rank = Math.imul(rank ^ (rank >>> 16), 0x85ebca6b);
-    return { ...point, rank: (rank ^ (rank >>> 13)) >>> 0 };
-  }).sort((a, b) => breakpoint.columns === 1 ? a.y - b.y || a.rank - b.rank : a.rank - b.rank);
-  const smallChips = [];
-  for (const point of ranked) {
-    if (point.x + GRID * 5 >= breakpoint.width || point.y + GRID * 3 >= height) continue;
-    const cells = [];
-    for (let dx = -GRID; dx <= GRID * 4; dx += GRID) for (let dy = 0; dy <= GRID * 2; dy += GRID) cells.push(key(point.x + dx, point.y + dy));
-    const start = { x: point.x + GRID * 5, y: point.y + GRID };
-    if (cells.some((cell) => occupied.has(cell)) || occupied.has(key(start.x, start.y))) continue;
-    const destinations = ranked.filter((candidate) => {
-      const distance = Math.abs(candidate.x - start.x) + Math.abs(candidate.y - start.y);
-      return distance >= GRID * 5 && distance <= GRID * 12 && !occupied.has(key(candidate.x, candidate.y)) && !cells.includes(key(candidate.x, candidate.y));
-    });
-    for (const cell of cells) occupied.add(cell);
-    let path;
-    for (const destination of destinations) { path = route(start, destination); if (path) break; }
-    if (!path) { for (const cell of cells) occupied.delete(cell); continue; }
-    for (const cell of path) occupied.add(key(cell.x, cell.y));
-    const id = `small${smallChips.length}`;
-    smallChips.push({ id, x: point.x, y: point.y });
-    auxiliaryTraces.push({ id, kind: 'local', points: [{ x: point.x + GRID * 3, y: start.y }, ...path] });
-    if (smallChips.length === 3) break;
-  }
-  for (const point of ranked) {
-    const cells = [];
-    for (let dx = -GRID; dx <= GRID * 3; dx += GRID) for (let dy = -GRID; dy <= GRID; dy += GRID) cells.push(key(point.x + dx, point.y + dy));
-    if (cells.some((cell) => occupied.has(cell))) continue;
-    for (const cell of cells) occupied.add(cell);
-    decorations.push({ id: `d${decorations.length}`, x: point.x, y: point.y, kind: decorations.length % 3 === 0 ? 'via' : 'resistor' });
-    if (decorations.length === 8) break;
-  }
-  return { width: breakpoint.width, height, components, traces, auxiliaryTraces, smallChips, decorations };
+  const width = breakpoint.width;
+  return {
+    width, height, components, traces,
+    ...(copper && { copper: layoutCopper(width, height, components.map((chip) => ({ ...chip, type: 'link' })), traces, true) }),
+  };
 }

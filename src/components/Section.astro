@@ -1,14 +1,21 @@
 ---
 import ChipLink from './ChipLink.astro';
+import Copper from './Copper.astro';
+import { layoutCopper } from '../lib/pcb-copper.mjs';
 import Site from '../layouts/Site.astro';
+import MarginCircuit from './MarginCircuit.astro';
 import { messages, pathFor } from '../lib/i18n.mjs';
 import { articles, selectArticles } from '../lib/articles.mjs';
 const { lang, section } = Astro.props;
 const t = messages[lang];
 const entries = ['blog', 'projects'].includes(section) ? selectArticles(await articles(), section, lang) : [];
+const imprint = { id: 'imprint', label: t.imprint, reference: 'U4.1', type: 'link', x: 50, y: 20, width: 200, height: 100 };
+const imprintRoute = { id: imprint.id, points: [{ x: 268, y: 80 }, { x: 282, y: 80 }, { x: 302, y: 100 }, { x: 302, y: 148 }] };
+const imprintCopper = section === 'about' && layoutCopper(320, 150, [imprint], [imprintRoute]);
 ---
 <Site title={t[section]} lang={lang}>
   <article class="section-board" data-section={section}>
+    <MarginCircuit />
     <div class="section-content">
       <h1>{t[section]}</h1>
       <p>{t[`${section}Description`]}</p>
@@ -26,11 +33,12 @@ const entries = ['blog', 'projects'].includes(section) ? selectArticles(await ar
     {section === 'about' && (
       <>
         <svg class="trace-extensions" aria-hidden="true"><line data-extension="imprint" /></svg>
-        <svg class="imprint-circuit" viewBox="0 0 288 132" role="group" aria-label={t.imprintDescription}>
+        <svg class="imprint-circuit" viewBox="0 0 320 148" role="group" aria-label={t.imprintDescription}>
+          <g aria-hidden="true"><Copper board={imprintCopper} id="imprint-clearance" /></g>
           <g class="traces" aria-hidden="true">
-            <polyline data-trace="imprint" points="244,70 258,70 278,90 278,132" />
+            <polyline data-trace="imprint" points={imprintRoute.points.map(({ x, y }) => `${x},${y}`).join(' ')} />
           </g>
-          <ChipLink chip={{ id: 'imprint', label: t.imprint, reference: 'U4.1', x: 26, y: 10, width: 200, height: 100 }} href={pathFor(lang, 'about/imprint/')} />
+          <ChipLink chip={imprint} href={pathFor(lang, 'about/imprint/')} />
         </svg>
       </>
     )}

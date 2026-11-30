@@ -6,7 +6,7 @@ import { homeComponents } from '../lib/home-board.mjs';
 const layouts = new Map();
 function entranceSide(section) {
   const breakpoint = BREAKPOINTS.findLast((entry) => innerWidth >= entry.minWidth);
-  if (!layouts.has(breakpoint)) layouts.set(breakpoint, layoutBoard(homeComponents, breakpoint));
+  if (!layouts.has(breakpoint)) layouts.set(breakpoint, layoutBoard(homeComponents, breakpoint, { copper: false }));
   const layout = layouts.get(breakpoint);
   const trace = layout.traces.find((item) => item.id === section);
   const end = trace?.points.at(-1);
