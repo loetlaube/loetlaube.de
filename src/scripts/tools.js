@@ -43,14 +43,20 @@ export function mountTools() {
       link.append(title, description); results.append(link);
     }
   });
+  const themeButtons = dialog.querySelectorAll('[data-theme-choice]');
   function updateThemeButtons() {
-    const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-    document.querySelectorAll('[data-theme-choice]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme)));
+    const theme = document.documentElement.dataset.theme ?? 'system';
+    themeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme)));
   }
-  document.querySelectorAll('[data-theme-choice]').forEach((button) => button.addEventListener('click', () => {
+  themeButtons.forEach((button) => button.addEventListener('click', () => {
     const value = button.dataset.themeChoice;
-    document.documentElement.dataset.theme = value;
-    try { localStorage.setItem('loetlaube:theme', value); } catch { /* The current page still changes theme. */ }
+    const root = document.documentElement;
+    if (value === 'system') delete root.dataset.theme;
+    else root.dataset.theme = value;
+    try {
+      if (value === 'system') localStorage.removeItem('loetlaube:theme');
+      else localStorage.setItem('loetlaube:theme', value);
+    } catch { /* The current page still changes theme. */ }
     updateThemeButtons();
   }));
   updateThemeButtons();

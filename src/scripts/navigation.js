@@ -147,7 +147,8 @@ document.addEventListener('astro:before-preparation', (event) => {
 });
 
 document.addEventListener('astro:before-swap', (event) => {
-  event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme || 'light';
+  const theme = document.documentElement.dataset.theme;
+  if (theme) event.newDocument.documentElement.dataset.theme = theme;
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const outgoing = matchingLink(document, links, event.to);
   const returning = !outgoing && !!matchingLink(event.newDocument, links, event.from);
